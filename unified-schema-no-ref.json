@@ -1,0 +1,1275 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Unified Quick-ns3 JSON (Single-file for WebUI)",
+  "type": "object",
+  "required": [
+    "nodes",
+    "links",
+    "internet",
+    "ipv4Network",
+    "ipv6Network",
+    "ipv4RoutingProtocol",
+    "ipv6RoutingProtocol",
+    "mobility",
+    "applications",
+    "simulator"
+  ],
+  "properties": {
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "nodeId",
+          "role"
+        ],
+        "properties": {
+          "nodeId": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "gateway",
+              "router",
+              "switch",
+              "terminal",
+              "adhoc"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "linkId",
+              "type",
+              "netDevices",
+              "channel",
+              "wifiStandard",
+              "wifiManager",
+              "errorRateModel"
+            ],
+            "properties": {
+              "linkId": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "type": {
+                "const": "wifi"
+              },
+              "wifiStandard": {
+                "type": "string",
+                "enum": [
+                  "WIFI_STANDARD_80211a",
+                  "WIFI_STANDARD_80211b",
+                  "WIFI_STANDARD_80211g",
+                  "WIFI_STANDARD_80211n",
+                  "WIFI_STANDARD_80211ac",
+                  "WIFI_STANDARD_80211ax",
+                  "WIFI_STANDARD_80211be"
+                ]
+              },
+              "errorRateModel": {
+                "type": "string"
+              },
+              "wifiManager": {
+                "type": "object",
+                "required": [
+                  "type",
+                  "dataMode",
+                  "controlMode"
+                ],
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "dataMode": {
+                    "type": "string"
+                  },
+                  "controlMode": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              },
+              "channel": {
+                "type": "object",
+                "required": [
+                  "type",
+                  "propagationDelay",
+                  "propagationLoss"
+                ],
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "ns3::YansWifiChannel",
+                      "ns3::SingleModelSpectrumChannel",
+                      "ns3::MultiModelSpectrumChannel"
+                    ]
+                  },
+                  "propagationDelay": {
+                    "type": "string"
+                  },
+                  "propagationLoss": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "type"
+                      ],
+                      "properties": {
+                        "type": {
+                          "enum": [
+                            "ns3::FriisPropagationLossModel",
+                            "ns3::LogDistancePropagationLossModel",
+                            "ns3::NakagamiPropagationLossModel"
+                          ]
+                        }
+                      },
+                      "additionalProperties": true
+                    }
+                  }
+                },
+                "additionalProperties": true
+              },
+              "netDevices": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "nodeId",
+                    "wifiPhy",
+                    "wifiMac"
+                  ],
+                  "properties": {
+                    "nodeId": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "wifiMac": {
+                      "type": "object",
+                      "required": [
+                        "type",
+                        "ssid"
+                      ],
+                      "properties": {
+                        "type": {
+                          "type": "string"
+                        },
+                        "ssid": {
+                          "type": "string"
+                        }
+                      },
+                      "additionalProperties": true
+                    },
+                    "wifiPhy": {
+                      "type": "object",
+                      "properties": {
+                        "channelSettings": {
+                          "type": "string"
+                        },
+                        "txPowerStart": {
+                          "type": "number"
+                        },
+                        "txPowerEnd": {
+                          "type": "number"
+                        },
+                        "rxSensitivity": {
+                          "type": "number"
+                        },
+                        "ccaEdThreshold": {
+                          "type": "number"
+                        }
+                      },
+                      "additionalProperties": true
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            },
+            "additionalProperties": true
+          },
+          {
+            "type": "object",
+            "required": [
+              "linkId",
+              "type",
+              "netDevices"
+            ],
+            "properties": {
+              "linkId": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "type": {
+                "const": "p2p"
+              },
+              "queue": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              },
+              "channel": {
+                "type": "object",
+                "properties": {
+                  "delay": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              },
+              "device": {
+                "type": "object",
+                "properties": {
+                  "dataRate": {
+                    "type": "string"
+                  },
+                  "mtu": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "additionalProperties": true
+              },
+              "netDevices": {
+                "type": "array",
+                "minItems": 2,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "nodeId"
+                  ],
+                  "properties": {
+                    "nodeId": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            },
+            "additionalProperties": true
+          },
+          {
+            "type": "object",
+            "required": [
+              "linkId",
+              "type",
+              "netDevices"
+            ],
+            "properties": {
+              "linkId": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "type": {
+                "const": "csma"
+              },
+              "queue": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              },
+              "channel": {
+                "type": "object",
+                "properties": {
+                  "dataRate": {
+                    "type": "string"
+                  },
+                  "delay": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              },
+              "device": {
+                "type": "object",
+                "properties": {
+                  "mtu": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "additionalProperties": true
+              },
+              "netDevices": {
+                "type": "array",
+                "minItems": 2,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "nodeId"
+                  ],
+                  "properties": {
+                    "nodeId": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            },
+            "additionalProperties": true
+          }
+        ]
+      }
+    },
+    "internet": {
+      "type": "object",
+      "required": [
+        "enableGlobalRouting"
+      ],
+      "properties": {
+        "enableGlobalRouting": {
+          "type": "boolean"
+        },
+        "ipv4": {
+          "type": "object",
+          "properties": {
+            "defaultTtl": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "ipForward": {
+              "type": "boolean"
+            },
+            "weakEsModel": {
+              "type": "boolean"
+            },
+            "sendIcmpRedirect": {
+              "type": "boolean"
+            },
+            "enableMtuDiscovery": {
+              "type": "boolean"
+            },
+            "fragmentExpirationTimeout": {
+              "type": "string"
+            },
+            "mtuDiscoverTimeout": {
+              "type": "string"
+            },
+            "routeCacheTimeout": {
+              "type": "string"
+            },
+            "enableChecksum": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "ipv6": {
+          "type": "object",
+          "properties": {
+            "defaultTtl": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "ipForward": {
+              "type": "boolean"
+            },
+            "sendIcmpv6Redirect": {
+              "type": "boolean"
+            },
+            "enableMtuDiscovery": {
+              "type": "boolean"
+            },
+            "fragmentExpirationTimeout": {
+              "type": "string"
+            },
+            "mtuDiscoverTimeout": {
+              "type": "string"
+            },
+            "routeCacheTimeout": {
+              "type": "string"
+            },
+            "enableChecksum": {
+              "type": "boolean"
+            },
+            "disableIcmpv6": {
+              "type": "boolean"
+            },
+            "enableNdCache": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "tcp": {
+          "type": "object",
+          "properties": {
+            "sendBufferSize": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "receiveBufferSize": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "variant": {
+              "type": "string"
+            },
+            "initialCwnd": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "segmentSize": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "maxCwnd": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "slowStartThreshold": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "retransmitTimeout": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "enableSack": {
+              "type": "boolean"
+            },
+            "enableDelayedAck": {
+              "type": "boolean"
+            },
+            "enableNagle": {
+              "type": "boolean"
+            },
+            "enableKeepAlive": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "udp": {
+          "type": "object",
+          "properties": {
+            "sendBufferSize": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "receiveBufferSize": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "packetSize": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "dataRate": {
+              "type": "string"
+            },
+            "enableChecksum": {
+              "type": "boolean"
+            },
+            "enableBroadcast": {
+              "type": "boolean"
+            },
+            "enableMulticast": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "ipv4Network": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "subnet",
+          "mask",
+          "base"
+        ],
+        "properties": {
+          "subnet": {
+            "type": "string"
+          },
+          "mask": {
+            "type": "string"
+          },
+          "base": {
+            "type": "string"
+          },
+          "fixed": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "ipv4Address",
+                "netDeviceId"
+              ],
+              "properties": {
+                "ipv4Address": {
+                  "type": "string"
+                },
+                "netDeviceId": {
+                  "type": "object",
+                  "required": [
+                    "nodeId",
+                    "linkId"
+                  ],
+                  "properties": {
+                    "nodeId": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "linkId": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "netDeviceIds": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "nodeId",
+                "linkId"
+              ],
+              "properties": {
+                "nodeId": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "linkId": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "ipv6Network": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "subnet",
+          "prefixLength"
+        ],
+        "properties": {
+          "subnet": {
+            "type": "string"
+          },
+          "prefixLength": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 128
+          },
+          "fixed": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "ipv6Address",
+                "netDeviceId"
+              ],
+              "properties": {
+                "ipv6Address": {
+                  "type": "string"
+                },
+                "netDeviceId": {
+                  "type": "object",
+                  "required": [
+                    "nodeId",
+                    "linkId"
+                  ],
+                  "properties": {
+                    "nodeId": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "linkId": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "netDeviceIds": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "nodeId",
+                "linkId"
+              ],
+              "properties": {
+                "nodeId": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "linkId": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "ipv4RoutingProtocol": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "nodeId",
+          "ipv4RoutingList"
+        ],
+        "properties": {
+          "nodeId": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "ipv4RoutingList": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "priority"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "static"
+                    },
+                    "priority": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "routes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "ipv4Address",
+                          "mask",
+                          "nextHop",
+                          "nextLinkId"
+                        ],
+                        "properties": {
+                          "ipv4Address": {
+                            "type": "string"
+                          },
+                          "mask": {
+                            "type": "string"
+                          },
+                          "nextHop": {
+                            "type": "string"
+                          },
+                          "nextLinkId": {
+                            "type": "integer",
+                            "minimum": 0
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "priority"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "olsr"
+                    },
+                    "priority": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "helloInterval": {
+                      "type": "string"
+                    },
+                    "tcInterval": {
+                      "type": "string"
+                    },
+                    "hnaInterval": {
+                      "type": "string"
+                    },
+                    "willingness": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "hnaNetworks": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "network",
+                          "mask"
+                        ],
+                        "properties": {
+                          "network": {
+                            "type": "string"
+                          },
+                          "mask": {
+                            "type": "string"
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ]
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "ipv6RoutingProtocol": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "nodeId",
+          "ipv6RoutingList"
+        ],
+        "properties": {
+          "nodeId": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "ipv6RoutingList": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "priority"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "static"
+                    },
+                    "priority": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "routes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "dest",
+                          "prefixLength",
+                          "nextHop",
+                          "nextLinkId"
+                        ],
+                        "properties": {
+                          "dest": {
+                            "type": "string"
+                          },
+                          "prefixLength": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 128
+                          },
+                          "nextHop": {
+                            "type": "string"
+                          },
+                          "nextLinkId": {
+                            "type": "integer",
+                            "minimum": 0
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ]
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "mobility": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "nodeId",
+              "type",
+              "position"
+            ],
+            "properties": {
+              "nodeId": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "type": {
+                "const": "ConstantPositionMobilityModel"
+              },
+              "position": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  },
+                  "z": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "nodeId",
+              "type",
+              "position",
+              "waypoints"
+            ],
+            "properties": {
+              "nodeId": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "type": {
+                "const": "WaypointMobilityModel"
+              },
+              "position": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  },
+                  "z": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "waypoints": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "time": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "x": {
+                      "type": "number"
+                    },
+                    "y": {
+                      "type": "number"
+                    },
+                    "z": {
+                      "type": "number"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "applications": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "nodeId",
+              "applicationId",
+              "type",
+              "socket",
+              "startTime",
+              "stopTime",
+              "packetSize",
+              "maxPackets",
+              "interval"
+            ],
+            "properties": {
+              "nodeId": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "applicationId": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "type": {
+                "const": "UdpEchoClient"
+              },
+              "socket": {
+                "type": "object",
+                "required": [
+                  "type",
+                  "port"
+                ],
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "ipv4",
+                      "ipv6"
+                    ]
+                  },
+                  "port": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 65535
+                  },
+                  "netDeviceId": {
+                    "type": "object",
+                    "required": [
+                      "nodeId",
+                      "linkId"
+                    ],
+                    "properties": {
+                      "nodeId": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "linkId": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "additionalProperties": false
+              },
+              "startTime": {
+                "type": "string"
+              },
+              "stopTime": {
+                "type": "string"
+              },
+              "packetSize": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "maxPackets": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "interval": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "nodeId",
+              "applicationId",
+              "type",
+              "socket",
+              "startTime",
+              "stopTime"
+            ],
+            "properties": {
+              "nodeId": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "applicationId": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "type": {
+                "const": "UdpEchoServer"
+              },
+              "socket": {
+                "type": "object",
+                "required": [
+                  "type",
+                  "port"
+                ],
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "ipv4",
+                      "ipv6"
+                    ]
+                  },
+                  "port": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 65535
+                  }
+                },
+                "additionalProperties": false
+              },
+              "startTime": {
+                "type": "string"
+              },
+              "stopTime": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "nodeId",
+              "applicationId",
+              "type",
+              "socket",
+              "startTime",
+              "stopTime",
+              "dataRate",
+              "packetSize"
+            ],
+            "properties": {
+              "nodeId": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "applicationId": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "type": {
+                "const": "OnOff"
+              },
+              "socket": {
+                "type": "object",
+                "required": [
+                  "type",
+                  "port"
+                ],
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "ipv4",
+                      "ipv6"
+                    ]
+                  },
+                  "port": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 65535
+                  },
+                  "netDeviceId": {
+                    "type": "object",
+                    "required": [
+                      "nodeId",
+                      "linkId"
+                    ],
+                    "properties": {
+                      "nodeId": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "linkId": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "additionalProperties": false
+              },
+              "startTime": {
+                "type": "string"
+              },
+              "stopTime": {
+                "type": "string"
+              },
+              "dataRate": {
+                "type": "string"
+              },
+              "packetSize": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "nodeId",
+              "applicationId",
+              "type",
+              "socket",
+              "startTime",
+              "stopTime",
+              "protocol"
+            ],
+            "properties": {
+              "nodeId": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "applicationId": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "type": {
+                "const": "PacketSink"
+              },
+              "socket": {
+                "type": "object",
+                "required": [
+                  "type",
+                  "port"
+                ],
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "ipv4",
+                      "ipv6"
+                    ]
+                  },
+                  "port": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 65535
+                  }
+                },
+                "additionalProperties": false
+              },
+              "startTime": {
+                "type": "string"
+              },
+              "stopTime": {
+                "type": "string"
+              },
+              "protocol": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "simulator": {
+      "type": "object",
+      "required": [
+        "simName",
+        "duration"
+      ],
+      "properties": {
+        "simName": {
+          "type": "string"
+        },
+        "duration": {
+          "type": "string"
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "run": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "log": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "component",
+              "level"
+            ],
+            "properties": {
+              "component": {
+                "type": "string"
+              },
+              "level": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "pcapLinkId": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "flowMonitorTimes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
